@@ -1,12 +1,3 @@
--- ============================================================
--- База данных «Планирование производственных заказов»
--- PostgreSQL 18
--- Скрипт выполняется на чистой базе.
--- ============================================================
-
--- ===== Справочники =====
--- Названия ролей и статусов используются как стабильные коды и не переименовываются.
-
 CREATE TABLE roles (
     role_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     name    VARCHAR(50) UNIQUE NOT NULL
@@ -27,7 +18,6 @@ CREATE TABLE assignment_statuses (
     name                 VARCHAR(50) UNIQUE NOT NULL
 );
 
--- ===== Основные сущности =====
 
 CREATE TABLE workshops (
     workshop_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

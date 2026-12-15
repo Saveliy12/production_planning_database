@@ -1,3 +1,8 @@
+SELECT 'CREATE DATABASE production_planning TEMPLATE template0'
+WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'production_planning')\gexec
+
+\connect production_planning
+
 CREATE TABLE roles (
     role_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     name    VARCHAR(50) UNIQUE NOT NULL
@@ -100,4 +105,15 @@ CREATE TABLE assignments (
                          REFERENCES users (user_id) ON DELETE RESTRICT ON UPDATE CASCADE, -- менеджер, подтвердивший выполнение, NULL до подтверждения
     created_at           TIMESTAMPTZ NOT NULL DEFAULT now(),
     confirmed_at         TIMESTAMPTZ
+);
+
+-- Журнал аудита изменений назначений
+CREATE TABLE audit_log (
+    audit_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    assignment_id INTEGER NOT NULL,
+    operation VARCHAR(10) NOT NULL CHECK (operation IN ('INSERT', 'UPDATE', 'DELETE')),
+    old_data JSONB,
+    new_data JSONB,
+    changed_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    changed_by TEXT NOT NULL DEFAULT current_user
 );

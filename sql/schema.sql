@@ -47,13 +47,13 @@ CREATE TABLE workers (
     worker_id       INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     login           VARCHAR(50) UNIQUE NOT NULL,
     password_hash   VARCHAR(255) NOT NULL,
-    power           INTEGER NOT NULL CHECK (power BETWEEN 1 AND 23) DEFAULT 8, -- человеко-часы в день
+    power           INTEGER NOT NULL CHECK (power BETWEEN 1 AND 23) DEFAULT 8,
     workshop_id     INTEGER NOT NULL CONSTRAINT fk_workers_workshop
                     REFERENCES workshops (workshop_id) ON DELETE RESTRICT ON UPDATE CASCADE,
     job_position_id INTEGER NOT NULL CONSTRAINT fk_workers_job_position
                     REFERENCES job_positions (job_position_id) ON DELETE RESTRICT ON UPDATE CASCADE,
     salary          NUMERIC(12, 2) CHECK (salary > 0),
-    is_active       BOOLEAN NOT NULL DEFAULT TRUE, -- FALSE у уволенного, строку не удаляем, историю назначений сохраняем
+    is_active       BOOLEAN NOT NULL DEFAULT TRUE,
     first_name      VARCHAR(50) NOT NULL,
     last_name       VARCHAR(50) NOT NULL,
     middle_name     VARCHAR(50)
@@ -75,7 +75,7 @@ CREATE TABLE orders (
     order_status_id INTEGER NOT NULL CONSTRAINT fk_orders_order_status
                     REFERENCES order_statuses (order_status_id) ON DELETE RESTRICT ON UPDATE CASCADE,
     desired_date    DATE NOT NULL,
-    planned_date    DATE, -- плановая дата выставляется позже
+    planned_date    DATE,
     created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -85,9 +85,9 @@ CREATE TABLE order_items (
     order_id      INTEGER NOT NULL CONSTRAINT fk_order_items_order
                   REFERENCES orders (order_id) ON DELETE CASCADE ON UPDATE CASCADE,
     part_id       INTEGER NOT NULL CONSTRAINT fk_order_items_part
-                  REFERENCES parts (part_id) ON DELETE RESTRICT ON UPDATE CASCADE, -- деталь должна быть как в договоре
+                  REFERENCES parts (part_id) ON DELETE RESTRICT ON UPDATE CASCADE,
     quantity      INTEGER NOT NULL CHECK (quantity >= 1) DEFAULT 1,
-    price         NUMERIC(12, 2) NOT NULL CHECK (price > 0), -- цена по договору, может отличаться от фактической суммы деталей в актуальный момент времени
+    price         NUMERIC(12, 2) NOT NULL CHECK (price > 0),
     CONSTRAINT uq_order_items_order_part UNIQUE (order_id, part_id)
 );
 
@@ -100,9 +100,9 @@ CREATE TABLE assignments (
                          REFERENCES workers (worker_id) ON DELETE RESTRICT ON UPDATE CASCADE,
     quantity             INTEGER NOT NULL CHECK (quantity >= 1) DEFAULT 1,
     assignment_status_id INTEGER NOT NULL CONSTRAINT fk_assignments_assignment_status
-                         REFERENCES assignment_statuses (assignment_status_id) ON DELETE RESTRICT ON UPDATE CASCADE, -- назначено → выполняется → выполнено → подтверждено
+                         REFERENCES assignment_statuses (assignment_status_id) ON DELETE RESTRICT ON UPDATE CASCADE,
     confirmed_by         INTEGER CONSTRAINT fk_assignments_confirmed_by
-                         REFERENCES users (user_id) ON DELETE RESTRICT ON UPDATE CASCADE, -- менеджер, подтвердивший выполнение, NULL до подтверждения
+                         REFERENCES users (user_id) ON DELETE RESTRICT ON UPDATE CASCADE,
     created_at           TIMESTAMPTZ NOT NULL DEFAULT now(),
     confirmed_at         TIMESTAMPTZ
 );

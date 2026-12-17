@@ -8,7 +8,6 @@
 - `sql/triggers.sql` - триггеры и аудит изменений
 - `sql/queries.sql` - 15 запросов
 - `sql/tests.sql` - тесты триггеров
-- `docs/Реализация.md` - описание предметной области, правил, сценариев и нормализации
 - `docs/ER-diagram.png` - ER-диаграмма
 - `docs/report.pdf` - отчёт в PDF
 
